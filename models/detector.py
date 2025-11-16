@@ -42,8 +42,9 @@ class Detector(torch.nn.Module):
         # Convert indices to x,y
         kp_int = torch.stack([(indices % W).float(),(indices // W).float()],dim=2)
         # Extract bbox from heatmap
-        idx = torch.stack([torch.arange(images.shape[0]).reshape(-1,1,1).repeat(1,self.config.k,heatmap.shape[1]-1),
-                           torch.arange(1,heatmap.shape[1]).reshape(1,1,-1).repeat(images.shape[0],self.config.k,1),
+        device = images.device
+        idx = torch.stack([torch.arange(images.shape[0], device=device).reshape(-1,1,1).repeat(1,self.config.k,heatmap.shape[1]-1),
+                           torch.arange(1,heatmap.shape[1], device=device).reshape(1,1,-1).repeat(images.shape[0],self.config.k,1),
                            indices.unsqueeze(-1).repeat(1,1,heatmap.shape[1]-1)],dim=0) 
         bbox = heatmap.view(heatmap.shape[0],heatmap.shape[1],-1)[tuple(idx)]
         
@@ -132,7 +133,8 @@ class ResNet34Detector(torch.nn.Module):
         heatmap_w_h = torch.ones([B,2,W,H])*anchor_size
         heatmap_r = heatmap[:,[0],:,:]
         heatmap_x_y = torch.nn.functional.relu(heatmap[:,[1,2],:,:])
-        heatmap = torch.cat([heatmap_r,heatmap_x_y,heatmap_w_h],dim=1)
+        device = heatmap.device  # automatically detect where the input tensor is
+        heatmap = torch.cat([heatmap_r.to(device), heatmap_x_y.to(device), heatmap_w_h.to(device)], dim=1)
 
         return featuremap, heatmap 
 
@@ -152,7 +154,8 @@ class CustomResNetDetector(torch.nn.Module):
         f_x = self.resnet(x)
         h_x = self.last(f_x)
         N,_,W,H = h_x.shape
-        h_x = torch.cat([h_x,torch.zeros(N,2,W,H),torch.ones(N,2,W,H)*anchor_size],dim=1)
+        device = h_x.device
+        h_x = torch.cat([h_x,torch.zeros(N,2,W,H, device=device),torch.ones(N,2,W,H, device=device)*anchor_size],dim=1)
         return f_x, h_x
 
     def get_stride(self):

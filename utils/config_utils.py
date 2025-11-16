@@ -18,7 +18,7 @@ def get_mist_config():
     parser.add_argument('--name', type=str, default='test')
     parser.add_argument('--comment', type=str, default='')
     # Dataset base path
-    parser.add_argument('--dataset_dir', type=str, default='/home/yjin/datasets')
+    parser.add_argument('--dataset_dir', type=str, default='/kaggle/working/mist/dataset')
     # Model base path
     parser.add_argument('--model_dir', type=str, default='./pretrained_models')
     # Choose dataset
@@ -26,7 +26,7 @@ def get_mist_config():
     # Number of Epoch
     parser.add_argument('--epochs', type=int, default=2000)
     # Batch Size
-    parser.add_argument('--batch_size', type=int, default=32)
+    parser.add_argument('--batch_size', type=int, default=1)
     # Save Weight
     parser.add_argument('--save_weights',type=str2bool, default=False)
     # Resume
